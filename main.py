@@ -87,6 +87,8 @@ async def process_workqueue(workqueue: Workqueue):
 
 
 if __name__ == "__main__":    
+    logging.basicConfig(level=logging.INFO)
+
     ats = AutomationServer.from_environment()
     workqueue = ats.workqueue()
 
