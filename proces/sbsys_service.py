@@ -12,7 +12,7 @@ class SbsysService:
     async def find_opholdssag_for_tjenstenr(self, medarbejder: Medarbejder) -> dict|None:
         logger = logging.getLogger()
         
-        logger.info("Søger efter arbejds- og opholdssag for medarbejder på tjenstenr")
+        logger.info("Søger efter sag om opholds- og arbejdstilladelse for medarbejder på tjenstenr")
         sager = await self.sbsys.sager.søg_sager(
             {
                 "SagsStatusIds": [
@@ -38,7 +38,7 @@ class SbsysService:
         )
         
         if len(sager) == 1:
-            logger.info("Sag opholds- og arbejdssag fundet")
+            logger.info("Sag om opholds- og arbejdstilladelse fundet")
             return sager[0]
         else:
             logger.info("Sag ikke fundet, sender medarbejder til manuel")
@@ -91,17 +91,22 @@ class SbsysService:
         logger.info("Henter erindringer på sag")
         erindringer = await self.sbsys.erindringer.hent_erindringer_på_sag(sag["Id"])
        
+        # Mellemrum ignoreres, så fx "opholds-og arbejdstilladelse" også matcher
+        søgetekst = "opholds- og arbejdstilladelse".replace(" ", "")
+
         matchende_erindringer = [
-            e for e in erindringer if "opholds- og arbejdstilladelse" in e["Navn"].lower() and datetime.fromisoformat(e["Deadline"]) > datetime.now(timezone.utc) + timedelta(days=14)
+            erindring for erindring in erindringer
+            if søgetekst in "".join(erindring["Navn"].lower().split())
+            and datetime.fromisoformat(erindring["Deadline"]) > datetime.now(timezone.utc) + timedelta(days=14)
         ]
 
         if len(matchende_erindringer) == 0:
             logger.info("Erindring ikke fundet, sender til manuel")
-            return "Ingen 'arbejds- og opholdserindring' fundet på sagen"
+            return "Ingen erindring om 'opholds- og arbejdstilladelse' fundet på sagen"
 
         if len(matchende_erindringer) > 1:
-            logger.info("Mere end en erindring fundet, sender til manuk")
-            return "Mere end én 'arbejds- og opholdserindring' erindring fundet på sagen"
+            logger.info("Mere end en erindring fundet, sender til manuel")
+            return "Mere end én erindring om 'opholds- og arbejdstilladelse' fundet på sagen"
 
         erindring = matchende_erindringer[0]
         

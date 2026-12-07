@@ -55,9 +55,9 @@ async def process_workqueue(workqueue: Workqueue):
                         ansættelsessag = await sbsys_service.find_ansættelsessag(medarbejder)
                         if ansættelsessag is not None:
                             sagsbehandler = ansættelsessag["Behandler"]["LogonId"]
-                            manuel_besked = "Arbejds- og opholdssag kunne ikke findes på medarbejder for givet tjenestenr"
+                            manuel_besked = "Sag om 'opholds- og arbejdstilladelse' kunne ikke findes på medarbejder for givet tjenestenr"
                         else:
-                            manuel_besked = "'Arbejds- og opholdssag' og 'Ansættelsessag' ikke fundet på medarbejder"
+                            manuel_besked = "Sag om 'opholds- og arbejdstilladelse' og 'Ansættelsessag' ikke fundet på medarbejder"
                     else:
                         sagsbehandler = sag["Behandler"]["LogonId"]
                     
